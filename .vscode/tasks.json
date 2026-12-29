@@ -1,0 +1,52 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "cargo",
+			"command": "run",
+			"problemMatcher": [
+				"$rustc"
+			],
+			"label": "rust: cargo run"
+		},
+		{
+			"type": "cargo",
+			"command": "run",
+			"args": [
+				"--",
+				"--mobile-resolution",
+				"iphone-se"
+			],
+			"problemMatcher": [
+				"$rustc"
+			],
+			"label": "rust: cargo run (iPhone SE)"
+		},
+		{
+			"type": "cargo",
+			"command": "run",
+			"args": [
+				"--",
+				"--mobile-resolution",
+				"android-compact"
+			],
+			"problemMatcher": [
+				"$rustc"
+			],
+			"label": "rust: cargo run (Android Compact)"
+		},
+		{
+			"type": "cargo",
+			"command": "run",
+			"args": [
+				"--",
+				"--mobile-resolution",
+				"ipad-mini"
+			],
+			"problemMatcher": [
+				"$rustc"
+			],
+			"label": "rust: cargo run (iPad Mini)"
+		}
+	]
+}

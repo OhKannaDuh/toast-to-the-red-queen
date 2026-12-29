@@ -1,0 +1,30 @@
+[package]
+name = "toast-to-the-red-queen"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.20.1", features = [
+    "free_camera",
+    "debug",
+    "bevy_dev_tools",
+] }
+clap = { version = "4.6.10", features = ["derive"] }
+dawns_states = { git = "https://github.com/OhKannaDuh/dawns-states.git", version = "0.4.0" }
+qrcode = "0.15.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["Window", "Location"] }
+
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+strip = "debuginfo"
+
+[features]
+test-lobby = []

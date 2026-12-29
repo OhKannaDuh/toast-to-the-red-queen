@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Toast to the Red Queen</title>
+    <link data-trunk rel="rust" data-wasm-opt="z" />
+    <link data-trunk rel="copy-dir" href="assets" />
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #141414;
+            color: #f2ebd9;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .card-fan {
+            position: relative;
+            width: 168px;
+            height: 124px;
+        }
+
+        .card-fan img {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            border-radius: 6px;
+            transform-origin: 50% 92%;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+        }
+
+        .card-role {
+            width: 74px;
+            aspect-ratio: 63.5 / 88.9;
+            margin-left: -37px;
+            z-index: 2;
+            animation: fan-center 2.4s ease-in-out infinite;
+        }
+
+        .card-operation {
+            width: 74px;
+            aspect-ratio: 63.5 / 88.9;
+            margin-left: -37px;
+            z-index: 1;
+            animation: fan-left 2.4s ease-in-out infinite;
+        }
+
+        .card-protocol {
+            width: 58px;
+            aspect-ratio: 50 / 75;
+            margin-left: -29px;
+            z-index: 3;
+            animation: fan-right 2.4s ease-in-out infinite;
+        }
+
+        @keyframes fan-left {
+
+            0%,
+            100% {
+                transform: translateX(-14px) rotate(-14deg);
+            }
+
+            50% {
+                transform: translateX(-28px) rotate(-22deg) translateY(-4px);
+            }
+        }
+
+        @keyframes fan-center {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        @keyframes fan-right {
+
+            0%,
+            100% {
+                transform: translateX(16px) rotate(14deg);
+            }
+
+            50% {
+                transform: translateX(30px) rotate(22deg) translateY(-4px);
+            }
+        }
+
+        .loader-tag {
+            color: #b91c1c;
+            font-size: 11px;
+            letter-spacing: 0.22em;
+        }
+
+        .loader-text {
+            font-size: 14px;
+            letter-spacing: 0.14em;
+        }
+
+        /* Fixed 3ch reserve stops the text from jittering left as dots appear */
+        .dots {
+            display: inline-block;
+            width: 3ch;
+            text-align: left;
+        }
+
+        .dots::after {
+            content: "";
+            animation: ellipsis 1.4s steps(4, end) infinite;
+        }
+
+        @keyframes ellipsis {
+            0% {
+                content: "";
+            }
+
+            25% {
+                content: ".";
+            }
+
+            50% {
+                content: "..";
+            }
+
+            75%,
+            100% {
+                content: "...";
+            }
+        }
+
+        canvas {
+            position: relative;
+            z-index: 1;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader" aria-live="polite">
+        <div class="card-fan" aria-hidden="true">
+            <img class="card-operation" src="assets/cards/operation/back.png" alt="" />
+            <img class="card-role" src="assets/cards/role/back.png" alt="" />
+            <img class="card-protocol" src="assets/cards/protocol/back.png" alt="" />
+        </div>
+        <div class="loader-tag">THE BUREAU</div>
+        <div class="loader-text">DECRYPTING DOSSIER<span class="dots"></span></div>
+    </div>
+</body>
+
+</html>

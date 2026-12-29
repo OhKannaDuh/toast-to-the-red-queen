@@ -1,0 +1,58 @@
+{
+    "game.name": "Toast to the Red Queen",
+    "the_bureau.name": "The Bureau",
+    "the_fifth_column.name": "The Fifth Column",
+    "card_type": {
+        "protocol": {
+            "name": "Protocol",
+            "signal.name": "Signal",
+            "codename.name": "Codename",
+            "contingency.name": "Contingency"
+        }
+    },
+    "clearance": {
+        "red_queen.name": "Red Queen",
+        "red_agent.name": "Red Agent",
+        "operative.name": "Operator"
+    },
+    "main_menu": {
+        "header.label": "CLASSIFICATION // EYES ONLY",
+        "line_1.label": "TOAST TO THE",
+        "line_2.label": "RED QUEEN",
+        "create_lobby_button.label": "CREATE LOBBY",
+        "footer.label": "3-7 PLAYERS // SCAN QR OR HOST"
+    },
+    "create_lobby": {
+        "header.label": "CREATE LOBBY",
+        "room_code.label": "Room",
+        "reroll_button.label": "REROLL",
+        "players.label": "Players (Min 3)",
+        "no_name_placeholder.label": "(type name)",
+        "delete_player_button.label": "x",
+        "add_player_button.label": "+ ADD PLAYER",
+        "starting_round.label": "Starting Round",
+        "start_game_button.label": "START",
+        "show_qr_button.label": "SHOW QR CODE",
+        "qr": {
+            "room_code.label": "ROOM",
+            "instructions.label": "Scan to join with this roster",
+            "close_button.label": "CLOSE"
+        }
+    },
+    "join_lobby": {
+        "room.code.label": "ROOM",
+        "question.label": "Who are you?"
+    },
+    "top_bar": {
+        "lobby_code.label": "LOBBY",
+        "round.label": "ROUND",
+        "director.label": "DIRECTOR",
+        "qr_button.label": "QR",
+        "qr": {
+            "lobby.label": "LOBBY",
+            "round.label": "ROUND",
+            "instructions.label": "Scan to rejoin the current round",
+            "close_button.label": "CLOSE"
+        }
+    }
+}
