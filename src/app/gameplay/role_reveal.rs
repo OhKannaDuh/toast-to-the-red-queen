@@ -10,8 +10,9 @@ use bevy::{
 
 use crate::app::{
     data::round::RoundData,
+    i18n::scopes::RoleRevealI18N,
     states::round::{RoundState, RoundStateAppExt},
-    theme::{ThemeUiCommandsExt, UiSapwnerExt},
+    theme::{ThemeUiCommandsExt, UiSpawnerExt},
     ui::UiSlots,
 };
 
@@ -22,7 +23,12 @@ impl Plugin for RoleRevealPlugin {
     }
 }
 
-fn round_role_reaveal_ui(mut commands: Commands, slots: Res<UiSlots>, data: Res<RoundData>) {
+fn round_role_reaveal_ui(
+    mut commands: Commands,
+    slots: Res<UiSlots>,
+    data: Res<RoundData>,
+    t: RoleRevealI18N,
+) {
     let back_handle = data.role_card_back.clone();
     let front_handle = data.role_card_front.clone();
 
@@ -57,8 +63,8 @@ fn round_role_reaveal_ui(mut commands: Commands, slots: Res<UiSlots>, data: Res<
                     },
                 );
 
-            root.text("Hold card to peek at your clearance level");
-            root.text("Press NEXT when everybody is ready to continue");
-            root.bottom_button("NEXT");
+            root.text(&t.t("instructions_1.label"));
+            root.text(&t.t("instructions_2.label"));
+            root.bottom_button(&t.tu("next_button.label"));
         });
 }

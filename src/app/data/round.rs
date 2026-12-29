@@ -192,6 +192,10 @@ impl RoundData {
             self.red_agent_names.join(", ")
         }
     }
+
+    pub fn red_agents_count(&self) -> usize {
+        self.red_agent_names.len()
+    }
 }
 
 impl RoundSeedHelper<'_> {

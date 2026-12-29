@@ -8,6 +8,7 @@ use bevy::{
 
 use crate::app::{
     data::round::RoundData,
+    i18n::scopes::OperationTimerI18N,
     states::round::{RoundState, RoundStateAppExt},
     theme::ThemeUiCommandsExt,
     ui::UiSlots,
@@ -31,7 +32,12 @@ impl Plugin for OperationPlugin {
     }
 }
 
-fn spawn_operation_screen(mut commands: Commands, slots: Res<UiSlots>, data: Res<RoundData>) {
+fn spawn_operation_screen(
+    mut commands: Commands,
+    slots: Res<UiSlots>,
+    data: Res<RoundData>,
+    t: OperationTimerI18N,
+) {
     let is_director = data.is_director();
     if is_director {
         commands.insert_resource(operation_timer::OperationTimer::default());
@@ -41,7 +47,7 @@ fn spawn_operation_screen(mut commands: Commands, slots: Res<UiSlots>, data: Res
     commands
         .ui_body(&slots, RoundState::Operation)
         .with_children(|body| {
-            operation_timer::spawn_timer_section(body, is_director);
+            operation_timer::spawn_timer_section(body, is_director, t);
             player_tally::spawn_tally_section(body, &data);
         });
 }

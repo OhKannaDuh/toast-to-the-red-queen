@@ -11,8 +11,9 @@ use crate::app::{
         protocol::ProtocolAssets,
         round::{RoundData, RoundSeedHelper},
     },
+    i18n::scopes::{ClearanceI18N, RevealI18N},
     states::round::{RoundState, RoundStateAppExt},
-    theme::{Theme, ThemeUiCommandsExt, UiSapwnerExt},
+    theme::{Theme, ThemeUiCommandsExt, UiSpawnerExt},
     ui::UiSlots,
 };
 
@@ -29,6 +30,8 @@ fn spawn_reveal_ui(
     data: Res<RoundData>,
     seed_helper: RoundSeedHelper,
     protocol_assets: Res<ProtocolAssets>,
+    clearance: ClearanceI18N,
+    t: RevealI18N,
 ) {
     let protocol_handle = protocol_assets
         .draw(seed_helper.seed())
@@ -55,29 +58,26 @@ fn spawn_reveal_ui(
                 Pickable::IGNORE,
             ))
             .with_children(|list| {
-                list.text(&format!("Red Queen: {}", data.red_queen_name));
+                list.text(&format!(
+                    "{}: {}",
+                    clearance.t("red_queen.name"),
+                    data.red_queen_name
+                ));
 
                 if !data.red_agent_names.is_empty() {
-                    let label = if data.red_agent_names.len() == 1 {
-                        "Red Agent"
-                    } else {
-                        "Red Agents"
-                    };
+                    let label =
+                        clearance.t_with_plural("red_agent.name", data.red_agent_names.len());
 
                     list.text(&format!("{label}: {}", data.red_agent_names.join(", ")));
                 }
 
                 if !data.operative_names.is_empty() {
-                    let label = if data.operative_names.len() == 1 {
-                        "Operator"
-                    } else {
-                        "Operators"
-                    };
-
+                    let label =
+                        clearance.t_with_plural("operative.name", data.operative_names.len());
                     list.text(&format!("{label}: {}", data.operative_names.join(", ")));
                 }
             });
 
-            root.bottom_button("NEXT ROUND");
+            root.bottom_button(&t.tu("next_button.label"));
         });
 }

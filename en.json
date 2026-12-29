@@ -13,7 +13,7 @@
     "clearance": {
         "red_queen.name": "Red Queen",
         "red_agent.name": "Red Agent",
-        "operative.name": "Operator"
+        "operative.name": "Operative"
     },
     "main_menu": {
         "header.label": "CLASSIFICATION // EYES ONLY",

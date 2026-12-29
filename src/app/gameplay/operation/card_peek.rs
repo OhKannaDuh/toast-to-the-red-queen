@@ -23,7 +23,10 @@ use bevy::{
     utils::default,
 };
 
-use crate::app::{data::round::RoundData, states::round::RoundState, theme::Theme, ui::UiSlots};
+use crate::app::{
+    data::round::RoundData, i18n::scopes::CardTypeI18N, states::round::RoundState, theme::Theme,
+    ui::UiSlots,
+};
 
 #[derive(Component)]
 struct PeekOverlay;
@@ -35,6 +38,7 @@ pub(super) fn spawn_card_peek_bar(
     mut commands: Commands,
     slots: Res<UiSlots>,
     data: Res<RoundData>,
+    t: CardTypeI18N,
 ) {
     // Shared full-screen hold-to-peek overlay
     commands
@@ -88,9 +92,24 @@ pub(super) fn spawn_card_peek_bar(
             Pickable::IGNORE,
         ))
         .with_children(|bar| {
-            spawn_peek_chip(bar, "CLEARANCE", data.role_card_front.clone(), 63.5 / 88.9);
-            spawn_peek_chip(bar, "PROTOCOL", data.protocol_image.clone(), 50.0 / 75.0);
-            spawn_peek_chip(bar, "OPERATION", data.operation_image.clone(), 63.5 / 88.9);
+            spawn_peek_chip(
+                bar,
+                &t.tu("clearance.name"),
+                data.role_card_front.clone(),
+                63.5 / 88.9,
+            );
+            spawn_peek_chip(
+                bar,
+                &t.tu("protocol.name"),
+                data.protocol_image.clone(),
+                50.0 / 75.0,
+            );
+            spawn_peek_chip(
+                bar,
+                &t.tu("operation.name"),
+                data.operation_image.clone(),
+                63.5 / 88.9,
+            );
         });
 }
 

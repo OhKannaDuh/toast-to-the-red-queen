@@ -157,7 +157,7 @@ impl RedQueenText {
     }
 }
 
-pub trait UiSapwnerExt {
+pub trait UiSpawnerExt {
     fn text(&mut self, label: &str) -> &mut Self;
 
     fn button(&mut self, label: &str) -> &mut Self;
@@ -179,7 +179,7 @@ pub trait UiSapwnerExt {
     fn operation_card(&mut self, handle: Handle<Image>) -> EntityCommands<'_>;
 }
 
-impl UiSapwnerExt for ChildSpawnerCommands<'_> {
+impl UiSpawnerExt for ChildSpawnerCommands<'_> {
     fn button(&mut self, label: &str) -> &mut Self {
         Theme::button(self, label);
         self

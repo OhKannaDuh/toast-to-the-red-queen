@@ -2,11 +2,13 @@ use bevy::{
     app::{App, Plugin},
     ecs::system::{Commands, Res},
 };
+use bevy_intl::i18n_args;
 
 use crate::app::{
     data::{lobby::Seat, round::RoundData},
+    i18n::scopes::VotingI18N,
     states::round::{RoundState, RoundStateAppExt},
-    theme::{ThemeUiCommandsExt, UiSapwnerExt},
+    theme::{ThemeUiCommandsExt, UiSpawnerExt},
     ui::UiSlots,
 };
 
@@ -22,6 +24,7 @@ fn spawn_voting_ui(
     slots: Res<UiSlots>,
     data: Res<RoundData>,
     seat: Res<Seat>,
+    t: VotingI18N,
 ) {
     let count = data.player_count();
     let start = (data.director_seat_index + 1) % count;
@@ -40,16 +43,21 @@ fn spawn_voting_ui(
         .filter_map(|&idx| data.name_at(idx))
         .collect();
 
-    let prompt = format!("Get ready to vote, you are voting {}", ordinal(position));
+    let prompt = t.t_with_args(
+        "get_ready.label",
+        i18n_args! {
+            ordinal_position = ordinal(position),
+        },
+    );
     let order_line = order_names.join(", ");
 
     commands
         .ui_body(&slots, RoundState::Voting)
         .with_children(|root| {
             root.text(&prompt);
-            root.text("Voting order:");
+            root.text(&format!("{}:", t.t("order.label")));
             root.text(&order_line);
-            root.bottom_button("VOTING FINISHED");
+            root.bottom_button(&t.tu("finished_button.label"));
         });
 }
 

@@ -2,7 +2,7 @@ pub const LOBBY_CODES: &[&str] = &[
     // Core game terms
     "Red Queen",
     "Red Agent",
-    "Operator",
+    "Operative",
     "Bureau",
     "Fifth Column",
     "Clearance",
@@ -54,9 +54,5 @@ pub const LOBBY_CODES: &[&str] = &[
 ];
 
 pub fn random_lobby_code() -> String {
-    // use rand::seq::SliceRandom;
-    // let mut rng = rand::thread_rng();
-    // LOBBY_CODES.choose(&mut rng).unwrap().to_string()
-
     LOBBY_CODES[0].to_string()
 }

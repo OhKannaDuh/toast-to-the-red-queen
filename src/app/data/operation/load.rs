@@ -5,10 +5,26 @@ impl super::OperationAssets {
         asset_server: bevy::ecs::system::Res<bevy::asset::AssetServer>,
     ) {
         let cards = [
-            "front-a",
-            "front-b",
-            "front-c",
-            "front-d",
+            "front-1",
+            "front-10",
+            "front-11",
+            "front-12",
+            "front-13",
+            "front-14",
+            "front-15",
+            "front-16",
+            "front-17",
+            "front-18",
+            "front-19",
+            "front-2",
+            "front-20",
+            "front-3",
+            "front-4",
+            "front-5",
+            "front-6",
+            "front-7",
+            "front-8",
+            "front-9",
         ]
             .into_iter()
             .map(|name| {

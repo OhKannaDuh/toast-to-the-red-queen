@@ -5,6 +5,7 @@ use bevy::{
     utils::default,
     window::{Window, WindowPlugin, WindowResolution},
 };
+use bevy_intl::{I18nConfig, I18nPlugin};
 use clap::ValueEnum;
 use convert_case::Casing;
 
@@ -14,6 +15,7 @@ pub mod config;
 pub mod data;
 pub mod error_handler;
 pub mod ext;
+pub mod i18n;
 pub mod scene;
 pub mod states;
 pub mod theme;
@@ -125,6 +127,12 @@ impl PluginGroup for Plugins {
         let builder = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ConfigPlugin(self.config))
             .add_group(default_plugins)
+            .add(I18nPlugin::with_config(I18nConfig {
+                messages_folder: "assets/locales".to_string(),
+                default_lang: "en".to_string(),
+                fallback_lang: "en".to_string(),
+                ..Default::default()
+            }))
             .add_group(states::StatePlugins)
             .add_group(data::DataPlugins)
             .add(ui::UiRootPlugin)

@@ -26,9 +26,10 @@ use crate::app::{
         lobby::{LobbyInfo, PlayerNames},
         round::{CurrentRound, RoundData},
     },
+    i18n::scopes::TopBarI18N,
     menu::create_lobby::qr_code::{build_qr_image, current_base_url, percent_encode},
     states::app::{AppState, AppStateAppExt},
-    theme::{Theme, UiSapwnerExt},
+    theme::{Theme, UiSpawnerExt},
     ui::UiSlots,
 };
 
@@ -52,7 +53,7 @@ impl Plugin for TopBarPlugin {
     }
 }
 
-fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>) {
+fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>, t: TopBarI18N) {
     commands
         .spawn((
             ChildOf(slots.top),
@@ -84,7 +85,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>) {
             .with_children(|row| {
                 row.spawn((
                     HeaderLobbyText,
-                    Text::new("LOBBY: --"),
+                    Text::new(format!("{}: --", t.tu("lobby_code.label"))),
                     TextFont {
                         font_size: FontSize::Px(13.0),
                         ..default()
@@ -95,7 +96,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>) {
 
                 row.spawn((
                     HeaderRoundText,
-                    Text::new("ROUND: --"),
+                    Text::new(format!("{}: --", t.tu("round.label"))),
                     TextFont {
                         font_size: FontSize::Px(13.0),
                         ..default()
@@ -119,7 +120,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>) {
             .with_children(|row| {
                 row.spawn((
                     HeaderDirectorText,
-                    Text::new("DIRECTOR: --"),
+                    Text::new(format!("{}: --", t.tu("director.label"))),
                     TextFont {
                         font_size: FontSize::Px(12.0),
                         ..default()
@@ -140,7 +141,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>) {
                 ))
                 .observe(open_in_game_qr)
                 .with_child((
-                    Text::new("QR"),
+                    Text::new(format!("{}", t.tu("qr_button.label"))),
                     TextFont {
                         font_size: FontSize::Px(11.0),
                         ..default()
@@ -161,6 +162,7 @@ fn open_in_game_qr(
     round: Option<Res<CurrentRound>>,
     mut images: ResMut<Assets<Image>>,
     existing: Query<Entity, With<InGameQrOverlay>>,
+    t: TopBarI18N,
 ) {
     if click.button != PointerButton::Primary {
         return;
@@ -208,7 +210,13 @@ fn open_in_game_qr(
             BackgroundColor(Theme::CARBON),
         ))
         .with_children(|overlay| {
-            overlay.text(&format!("LOBBY: {} // ROUND {}", lobby.code, round.0 + 1));
+            overlay.text(&format!(
+                "{}: {} // {} {}",
+                t.tu("lobby_code.label"),
+                lobby.code,
+                t.t("round.label"),
+                round.0 + 1
+            ));
 
             overlay.spawn((
                 ImageNode::new(qr_handle),
@@ -221,7 +229,7 @@ fn open_in_game_qr(
                 Pickable::IGNORE,
             ));
 
-            overlay.text("Scan to rejoin the current round");
+            overlay.text(&t.t("qr.instructions.label"));
 
             overlay
                 .spawn((
@@ -247,7 +255,7 @@ fn open_in_game_qr(
                     },
                 )
                 .with_child((
-                    Text::new("CLOSE"),
+                    Text::new(&t.tu("qr.close_button.label")),
                     TextFont {
                         font_size: FontSize::Px(18.0),
                         ..default()
@@ -279,23 +287,32 @@ fn sync_top_bar(
             Without<HeaderRoundText>,
         ),
     >,
+    t: TopBarI18N,
 ) {
     if let (Some(lobby), Ok(mut text)) = (lobby, lobby_q.single_mut()) {
-        let next = format!("LOBBY: {}", lobby.code.to_ascii_uppercase());
+        let next = format!(
+            "{}: {}",
+            t.tu("lobby_code.label"),
+            lobby.code.to_ascii_uppercase()
+        );
         if text.0 != next {
             text.0 = next;
         }
     }
 
     if let (Some(round), Ok(mut text)) = (round, round_q.single_mut()) {
-        let next = format!("ROUND: {}", round.0 + 1);
+        let next = format!("{}: {}", t.tu("round.label"), round.0 + 1);
         if text.0 != next {
             text.0 = next;
         }
     }
 
     if let (Some(data), Ok(mut text)) = (round_data, director_q.single_mut()) {
-        let next = format!("DIRECTOR: {}", data.director_name.to_ascii_uppercase());
+        let next = format!(
+            "{}: {}",
+            t.tu("director.label"),
+            data.director_name.to_ascii_uppercase()
+        );
         if text.0 != next {
             text.0 = next;
         }

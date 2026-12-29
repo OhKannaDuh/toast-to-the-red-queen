@@ -28,6 +28,7 @@ use crate::app::{
         role::{Role, RoleAssets},
         round::RoundSeed,
     },
+    i18n::scopes::MainMenuI18N,
     states::main_menu::{MainMenuState, MainMenuStateAppExt},
     theme::Theme,
 };
@@ -62,6 +63,7 @@ fn spawn_main_menu(
     role_assets: Res<RoleAssets>,
     operation_assets: Res<OperationAssets>,
     protocol_assets: Res<ProtocolAssets>,
+    t: MainMenuI18N,
 ) {
     commands
         .spawn((
@@ -92,7 +94,7 @@ fn spawn_main_menu(
                 ))
                 .with_children(|frame| {
                     frame.spawn((
-                        Text::new("CLASSIFICATION // EYES ONLY"),
+                        Text::new(&t.tu("header.label")),
                         TextFont {
                             font_size: FontSize::Px(11.0),
                             ..default()
@@ -187,7 +189,7 @@ fn spawn_main_menu(
                                 });
 
                             center.spawn((
-                                Text::new("THE BUREAU"),
+                                Text::new(&t.tu("bureau.label")),
                                 TextFont {
                                     font_size: FontSize::Px(13.0),
                                     ..default()
@@ -197,7 +199,18 @@ fn spawn_main_menu(
                             ));
 
                             center.spawn((
-                                Text::new("TOAST TO THE\nRED QUEEN"),
+                                Text::new(&t.tu("line_1.label")),
+                                TextFont {
+                                    font_size: FontSize::Px(34.0),
+                                    ..default()
+                                },
+                                TextColor(Theme::NEWSPRINT),
+                                TextLayout::justify(Justify::Center),
+                                Pickable::IGNORE,
+                            ));
+
+                            center.spawn((
+                                Text::new(&t.tu("line_2.label")),
                                 TextFont {
                                     font_size: FontSize::Px(34.0),
                                     ..default()
@@ -238,7 +251,7 @@ fn spawn_main_menu(
                                     },
                                 )
                                 .with_child((
-                                    Text::new("CREATE LOBBY"),
+                                    Text::new(&t.tu("create_lobby_button.label")),
                                     TextFont {
                                         font_size: FontSize::Px(22.0),
                                         ..default()
@@ -249,7 +262,7 @@ fn spawn_main_menu(
                         });
 
                     frame.spawn((
-                        Text::new("3–7 PLAYERS // SCAN QR OR HOST"),
+                        Text::new(&t.tu("footer.label")),
                         TextFont {
                             font_size: FontSize::Px(11.0),
                             ..default()

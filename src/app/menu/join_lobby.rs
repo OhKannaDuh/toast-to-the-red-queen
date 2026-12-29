@@ -11,6 +11,7 @@ use bevy::{
     ui_widgets::Button,
     utils::default,
 };
+use bevy_intl::i18n_args;
 use dawns_states::StateTransition;
 
 use crate::app::{
@@ -18,11 +19,12 @@ use crate::app::{
         lobby::{LobbyInfo, PlayerNames, Seat},
         round::CurrentRound,
     },
+    i18n::scopes::JoinLobbyI18N,
     states::{
         app::AppState,
         main_menu::{MainMenuState, MainMenuStateAppExt},
     },
-    theme::{Theme, UiSapwnerExt},
+    theme::{Theme, UiSpawnerExt},
 };
 
 pub struct JoinLobbyPlugin;
@@ -124,7 +126,11 @@ fn parse_join_params(search: &str) -> Option<JoinParams> {
     })
 }
 
-fn join_lobby_or_advance(mut commands: Commands, mut state: StateTransition<MainMenuState>) {
+fn join_lobby_or_advance(
+    mut commands: Commands,
+    mut state: StateTransition<MainMenuState>,
+    t: JoinLobbyI18N,
+) {
     let Some(params) = current_query_string().and_then(|q| parse_join_params(&q)) else {
         state.next();
         return;
@@ -150,8 +156,14 @@ fn join_lobby_or_advance(mut commands: Commands, mut state: StateTransition<Main
             Pickable::IGNORE,
         ))
         .with_children(|root| {
-            root.text(&format!("ROOM: {}", params.room_code));
-            root.text("Who are you?");
+            root.text(&t.t_with_args(
+                "room_code.label",
+                i18n_args! {
+                    room_code = params.room_code,
+                },
+            ));
+
+            root.text(&t.t("question.label"));
 
             for (seat_index, name) in params.names.iter().enumerate() {
                 root.spawn((
