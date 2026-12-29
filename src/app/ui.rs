@@ -1,5 +1,5 @@
 use bevy::{
-    app::{App, Plugin, Startup, Update},
+    app::{App, Plugin, Startup},
     ecs::{
         component::Component,
         entity::Entity,
@@ -22,6 +22,8 @@ use bevy::{
     utils::default,
 };
 
+use crate::app::ext::AppSystemsExt;
+
 #[derive(Component)]
 pub struct BodyScroll;
 
@@ -37,7 +39,7 @@ pub struct UiRootPlugin;
 impl Plugin for UiRootPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, spawn_ui_root);
-        app.add_systems(Update, (reset_body_scroll, scroll_body_slot).chain());
+        app.on_update((reset_body_scroll, scroll_body_slot).chain());
     }
 }
 

@@ -29,7 +29,7 @@ pub struct CardViewerPlugin;
 impl Plugin for CardViewerPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins((FreeCameraPlugin, MeshPickingPlugin))
-            .add_systems(Update, animate_card_flips)
+            .on_update(animate_card_flips)
             .on_enter_app_in_game(
                 (
                     spawn_camera_and_light,

@@ -1,5 +1,5 @@
 use bevy::{
-    app::{App, Plugin, Update},
+    app::{App, Plugin},
     asset::Assets,
     color::Color,
     ecs::{
@@ -10,7 +10,6 @@ use bevy::{
         observer::On,
         query::With,
         resource::Resource,
-        schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
     image::Image,
@@ -19,7 +18,7 @@ use bevy::{
         keyboard::{Key, KeyboardInput},
     },
     picking::{Pickable, events::PointerClick, pointer::PointerButton},
-    state::{condition::in_state, state_scoped::DespawnOnExit},
+    state::state_scoped::DespawnOnExit,
     text::{FontSize, TextColor, TextFont},
     time::Time,
     ui::{
@@ -75,10 +74,7 @@ pub struct CreateLobbyPlugin;
 impl Plugin for CreateLobbyPlugin {
     fn build(&self, app: &mut App) {
         app.on_enter_main_menu_create_lobby(enter_create_lobby)
-            .add_systems(
-                Update,
-                handle_name_typing.run_if(in_state(MainMenuState::CreateLobby)),
-            )
+            .on_update_main_menu_create_lobby(handle_name_typing)
             .on_exit_main_menu_create_lobby(exit_create_lobby);
     }
 }
