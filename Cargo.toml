@@ -8,10 +8,16 @@ bevy = { version = "0.20.1", features = [
     "free_camera",
     "debug",
     "bevy_dev_tools",
+    "serialize",
 ] }
 clap = { version = "4.6.10", features = ["derive"] }
 dawns_states = { git = "https://github.com/OhKannaDuh/dawns-states.git", version = "0.4.0" }
 qrcode = "0.15.0"
+
+convert_case = "0.12.0"
+directories = "6.0.0"
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 web-sys = { version = "0.3", features = ["Window", "Location"] }
@@ -28,3 +34,4 @@ strip = "debuginfo"
 
 [features]
 test-lobby = []
+debug = ["bevy/dynamic_linking", "bevy/debug", "bevy/bevy_dev_tools"]

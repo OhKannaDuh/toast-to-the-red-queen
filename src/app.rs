@@ -1,16 +1,21 @@
 use bevy::{
     DefaultPlugins,
-    app::PluginGroup,
+    app::{App, AppExit, PluginGroup},
     asset::{AssetMetaCheck, AssetPlugin},
     utils::default,
     window::{Window, WindowPlugin, WindowResolution},
 };
 use clap::ValueEnum;
+use convert_case::Casing;
 
+use crate::app::config::{AppConfig, ConfigPlugin};
+
+pub mod config;
 pub mod data;
+pub mod error_handler;
+pub mod ext;
 pub mod scene;
 pub mod states;
-
 pub mod theme;
 pub mod ui;
 
@@ -18,21 +23,108 @@ mod camera;
 mod gameplay;
 mod menu;
 
-#[cfg(debug_assertions)]
+#[cfg(any(debug_assertions, feature = "debug"))]
 mod prototyping;
 
-#[derive(Default)]
-pub struct Plugins(Option<MobileResolutionTest>);
+pub struct Game;
+impl Game {
+    pub const APP_QUALIFIER: &'static str = "com";
+    pub const APP_ORGANIZATION: &'static str = "ohkannaduh";
+    pub const APP_NAME: &'static str = env!("CARGO_PKG_NAME");
+
+    /// Get the project directories for the application.
+    pub fn get_project_dirs() -> Option<directories::ProjectDirs> {
+        directories::ProjectDirs::from(Self::APP_QUALIFIER, Self::APP_ORGANIZATION, Self::APP_NAME)
+    }
+
+    pub fn create_project_dirs_if_missing() -> Result<(), std::io::Error> {
+        let Some(dirs) = Self::get_project_dirs() else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Could not determine project directories.",
+            ));
+        };
+
+        if !dirs.config_dir().exists() {
+            if let Err(e) = std::fs::create_dir_all(dirs.config_dir()) {
+                eprintln!("Failed to create config directory: {}", e);
+                return Err(e);
+            }
+        }
+
+        if !dirs.data_dir().exists() {
+            if let Err(e) = std::fs::create_dir_all(dirs.data_dir()) {
+                eprintln!("Failed to create data directory: {}", e);
+                return Err(e);
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn run(config: AppConfig, mobile_test: Option<MobileResolutionTest>) -> AppExit {
+        App::new()
+            .add_plugins(Plugins::new(config, mobile_test))
+            .run()
+    }
+
+    pub fn window_title() -> String {
+        Self::APP_NAME
+            .replace("-", " ")
+            .replace("_", " ")
+            .to_case(convert_case::Case::Title)
+    }
+
+    pub fn window() -> Window {
+        Window {
+            title: "Toast to the Red Queen (hypr: float)".to_string(),
+            name: Some(format!(
+                "{}.{}.{}",
+                Self::APP_QUALIFIER,
+                Self::APP_ORGANIZATION,
+                Self::APP_NAME,
+            )),
+            resizable: false,
+            fit_canvas_to_parent: cfg!(target_arch = "wasm32"),
+            ..default()
+        }
+    }
+}
+
+pub struct Plugins {
+    config: AppConfig,
+    mobile_test: Option<MobileResolutionTest>,
+}
+
 impl Plugins {
-    pub fn new(mobile_test: Option<MobileResolutionTest>) -> Self {
-        Self(mobile_test)
+    pub fn new(config: AppConfig, mobile_test: Option<MobileResolutionTest>) -> Self {
+        Self {
+            config,
+            mobile_test,
+        }
     }
 }
 
 impl PluginGroup for Plugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
+        let mut window_plugin = WindowPlugin::from(self.config.window.clone());
+        if let (Some(test), Some(window)) =
+            (self.mobile_test, window_plugin.primary_window.as_mut())
+        {
+            let (width, height) = test.resolution();
+            window.resolution = WindowResolution::new(width, height);
+        }
+
+        let default_plugins = DefaultPlugins
+            .set(AssetPlugin {
+                meta_check: AssetMetaCheck::Never,
+                ..default()
+            })
+            .set(window_plugin);
+
         let builder = bevy::app::PluginGroupBuilder::start::<Self>()
-            .add_group(default_plugins(self.0))
+            .add(ConfigPlugin(self.config))
+            .add_group(default_plugins)
             .add_group(states::StatePlugins)
             .add_group(data::DataPlugins)
             .add(ui::UiRootPlugin)
@@ -40,36 +132,13 @@ impl PluginGroup for Plugins {
             .add(gameplay::RoundFlowPlugin)
             .add_group(menu::MenuPlugins);
 
-        #[cfg(debug_assertions)]
+        #[cfg(any(debug_assertions, feature = "debug"))]
         let builder = builder.add(prototyping::PrototypingPlugin);
 
         builder
     }
 }
 
-fn default_plugins(mobile_test: Option<MobileResolutionTest>) -> impl PluginGroup {
-    DefaultPlugins
-        .set(AssetPlugin {
-            meta_check: AssetMetaCheck::Never,
-            ..default()
-        })
-        .set(WindowPlugin {
-            primary_window: Some(Window {
-                resolution: match mobile_test {
-                    Some(test) => {
-                        let (width, height) = test.resolution();
-                        WindowResolution::new(width, height)
-                    }
-                    None => WindowResolution::default(),
-                },
-                title: "Toast to the Red Queen (hypr: float)".to_string(),
-                resizable: false,
-                fit_canvas_to_parent: cfg!(target_arch = "wasm32"),
-                ..default()
-            }),
-            ..default()
-        })
-}
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, ValueEnum)]
 pub enum MobileResolutionTest {
     // iPhone
