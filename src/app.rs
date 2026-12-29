@@ -7,7 +7,6 @@ use bevy::{
 };
 use bevy_intl::{I18nConfig, I18nPlugin};
 use clap::ValueEnum;
-use convert_case::Casing;
 
 use crate::app::config::{AppConfig, ConfigPlugin};
 
@@ -71,15 +70,12 @@ impl Game {
     }
 
     pub fn window_title() -> String {
-        Self::APP_NAME
-            .replace("-", " ")
-            .replace("_", " ")
-            .to_case(convert_case::Case::Title)
+        "Toast to the Red Queen (hypr: float)".to_string()
     }
 
     pub fn window() -> Window {
         Window {
-            title: "Toast to the Red Queen (hypr: float)".to_string(),
+            title: Self::window_title(),
             name: Some(format!(
                 "{}.{}.{}",
                 Self::APP_QUALIFIER,

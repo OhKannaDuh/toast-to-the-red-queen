@@ -17,7 +17,6 @@ use bevy::{
     ui_widgets::Button,
     utils::default,
 };
-use bevy_intl::I18n;
 use dawns_states::TransitionableState;
 
 use crate::app::{

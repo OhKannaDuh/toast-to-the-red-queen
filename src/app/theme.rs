@@ -100,10 +100,6 @@ impl Theme {
             ));
     }
 
-    pub fn button(parent: &mut ChildSpawnerCommands, label: &str) {
-        Self::spawn_button(parent, label, UiRect::DEFAULT);
-    }
-
     pub fn bottom_button(parent: &mut ChildSpawnerCommands, label: &str) {
         Self::spawn_button(parent, label, UiRect::top(Val::Auto));
     }
@@ -160,17 +156,7 @@ impl RedQueenText {
 pub trait UiSpawnerExt {
     fn text(&mut self, label: &str) -> &mut Self;
 
-    fn button(&mut self, label: &str) -> &mut Self;
-
     fn bottom_button(&mut self, label: &str) -> &mut Self;
-
-    fn next_button(&mut self) -> &mut Self {
-        self.button("NEXT")
-    }
-
-    fn bottom_next_button(&mut self) -> &mut Self {
-        self.bottom_button("NEXT")
-    }
 
     fn role_card(&mut self, handle: Handle<Image>) -> EntityCommands<'_>;
 
@@ -180,11 +166,6 @@ pub trait UiSpawnerExt {
 }
 
 impl UiSpawnerExt for ChildSpawnerCommands<'_> {
-    fn button(&mut self, label: &str) -> &mut Self {
-        Theme::button(self, label);
-        self
-    }
-
     fn bottom_button(&mut self, label: &str) -> &mut Self {
         Theme::bottom_button(self, label);
         self
