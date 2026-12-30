@@ -23,6 +23,10 @@ impl Seat {
     pub fn new(seat: usize) -> Self {
         Self(seat)
     }
+
+    pub fn get(&self) -> usize {
+        self.0
+    }
 }
 
 #[derive(Debug, Clone, Resource)]

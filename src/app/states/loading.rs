@@ -4,6 +4,7 @@ use bevy::{
     app::App,
     camera::Camera2d,
     color::Color,
+    dev_tools::states::log_transitions,
     ecs::{
         hierarchy::Children,
         resource::Resource,
@@ -14,10 +15,11 @@ use bevy::{
     ui::{AlignItems, BackgroundColor, JustifyContent, Node, percent, widget::Text},
 };
 
-use crate::app::{scene::StateSceneEntitySpawner, states::app::AppState};
+use crate::app::{ext::AppSystemsExt, scene::StateSceneEntitySpawner, states::app::AppState};
 
 sub_state! {
     Loading(AppState = AppState::Loading) => {
+        SavedSession,
         Role,
         Protocol,
         Operation,
@@ -26,6 +28,7 @@ sub_state! {
     }
 
     transitions {
+        SavedSession => Role,
         Role => Protocol,
         Protocol => Operation,
         Operation => Done,
@@ -85,6 +88,9 @@ impl LoadingStateErrorScreen {
 
 impl LoadingStatePluginExt for LoadingStatePlugin {
     fn configure(&self, app: &mut App) {
+        #[cfg(debug_assertions)]
+        app.on_pre_update(log_transitions::<LoadingState>);
+
         app.on_enter_loading_done(AppState::advance);
 
         app.on_enter_loading_error(LoadingStateErrorScreen::on_enter);

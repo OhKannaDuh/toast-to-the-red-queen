@@ -1,0 +1,2 @@
+[env]
+BEVY_INTL_MESSAGES_DIR = { value = "assets/locales", relative = true }

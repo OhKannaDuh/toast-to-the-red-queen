@@ -2,10 +2,11 @@ use dawns_states::sub_state;
 
 use bevy::{app::App, dev_tools::states::log_transitions};
 
-use crate::app::states::app::{AppState, AppStateAppExt};
+use crate::app::{ext::AppSystemsExt, states::app::AppState};
 
 sub_state! {
     Round(AppState = AppState::InGame) => {
+        RestoreData,
         InitialiseData,
         RoleReveal,
         RedQueenInfo,
@@ -20,6 +21,7 @@ sub_state! {
     }
 
     transitions {
+        RestoreData => InitialiseData,
         InitialiseData => RoleReveal,
         RoleReveal => RedQueenInfo,
         RedQueenInfo => OperationReveal,
@@ -37,6 +39,7 @@ sub_state! {
 
 impl RoundStatePluginExt for RoundStatePlugin {
     fn configure(&self, app: &mut App) {
-        app.on_pre_update_app_in_game(log_transitions::<RoundState>);
+        #[cfg(debug_assertions)]
+        app.on_pre_update(log_transitions::<RoundState>);
     }
 }

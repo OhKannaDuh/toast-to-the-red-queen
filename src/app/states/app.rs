@@ -4,6 +4,7 @@ use bevy::{
     app::App,
     camera::Camera2d,
     color::Color,
+    dev_tools::states::log_transitions,
     ecs::{
         hierarchy::Children,
         resource::Resource,
@@ -14,7 +15,7 @@ use bevy::{
     ui::{AlignItems, BackgroundColor, JustifyContent, Node, percent, widget::Text},
 };
 
-use crate::app::scene::StateSceneEntitySpawner;
+use crate::app::{ext::AppSystemsExt, scene::StateSceneEntitySpawner};
 
 state! {
     App => {
@@ -82,6 +83,8 @@ impl AppStateErrorScreen {
 
 impl AppStatePluginExt for AppStatePlugin {
     fn configure(&self, app: &mut App) {
+        #[cfg(debug_assertions)]
+        app.on_pre_update(log_transitions::<AppState>);
         // Show error screen if an error occurs in the application
         app.on_enter_app_error(AppStateErrorScreen::on_enter);
     }

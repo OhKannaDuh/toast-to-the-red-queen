@@ -5,6 +5,9 @@
     room_code: {
         label: "Room: {{room_code}}",
     },
+    round: {
+        label: "Round: {{round}}",
+    },
     close_button: {
         label: "Close",
     },

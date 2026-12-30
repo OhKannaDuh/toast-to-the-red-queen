@@ -65,6 +65,10 @@ impl GenericI18N<'_> {
 		super::t!(self, "room_code.label", { room_code => room_code })
 	}
 
+    pub fn round_label(&self, round: impl ToString) -> String {
+		super::t!(self, "round.label", { round => round })
+	}
+
     pub fn close_button_label(&self) -> String {
 		super::t!(self, "close_button.label")
 	}
@@ -115,6 +119,14 @@ impl MainMenuI18N<'_> {
 
     pub fn footer_label(&self) -> String {
 		super::t!(self, "footer.label")
+	}
+
+    pub fn resume_button_label(&self) -> String {
+		super::t!(self, "resume_button.label")
+	}
+
+    pub fn resume_button_round(&self, round: impl ToString) -> String {
+		super::t!(self, "resume_button.round", { round => round })
 	}
 }
 

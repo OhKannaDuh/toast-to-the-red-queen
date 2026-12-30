@@ -86,7 +86,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>, t: TopBarI18N) {
             .with_children(|row| {
                 row.spawn((
                     HeaderLobbyText,
-                    t.lobby_code_label("--").text(),
+                    t.lobby_code_label("--").upper().text(),
                     TextFont {
                         font_size: FontSize::Px(13.0),
                         ..default()
@@ -97,7 +97,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>, t: TopBarI18N) {
 
                 row.spawn((
                     HeaderRoundText,
-                    t.round_label("--").text(),
+                    t.round_label("--").upper().text(),
                     TextFont {
                         font_size: FontSize::Px(13.0),
                         ..default()
@@ -121,7 +121,7 @@ fn spawn_top_bar(mut commands: Commands, slots: Res<UiSlots>, t: TopBarI18N) {
             .with_children(|row| {
                 row.spawn((
                     HeaderDirectorText,
-                    t.director_label("--").text(),
+                    t.director_label("--").upper().text(),
                     TextFont {
                         font_size: FontSize::Px(12.0),
                         ..default()
@@ -214,8 +214,8 @@ fn open_in_game_qr(
         .with_children(|overlay| {
             overlay.text(&format!(
                 "{} // {}",
-                t.lobby_code_label(&lobby.code),
-                t.round_label(round.0 + 1),
+                t.lobby_code_label(&lobby.code).upper(),
+                t.round_label(round.0 + 1).upper(),
             ));
 
             overlay.spawn((
@@ -290,21 +290,21 @@ fn sync_top_bar(
     t: TopBarI18N,
 ) {
     if let (Some(lobby), Ok(mut text)) = (lobby, lobby_q.single_mut()) {
-        let next = t.lobby_code_label(&lobby.code);
+        let next = t.lobby_code_label(&lobby.code).upper();
         if text.0 != next {
             text.0 = next;
         }
     }
 
     if let (Some(round), Ok(mut text)) = (round, round_q.single_mut()) {
-        let next = t.round_label(round.0 + 1);
+        let next = t.round_label(round.0 + 1).upper();
         if text.0 != next {
             text.0 = next;
         }
     }
 
     if let (Some(data), Ok(mut text)) = (round_data, director_q.single_mut()) {
-        let next = t.director_label(&data.director_name);
+        let next = t.director_label(&data.director_name).upper();
         if text.0 != next {
             text.0 = next;
         }

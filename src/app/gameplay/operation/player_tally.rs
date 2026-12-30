@@ -16,21 +16,29 @@ use bevy::{
     utils::default,
 };
 
-use crate::app::{data::round::RoundData, theme::Theme};
+use crate::app::{data::round::RoundData, gameplay::RunningOperationData, theme::Theme};
 
-#[derive(Resource, Default)]
+#[derive(Debug, Clone, Resource, Default)]
 pub(super) struct PlayerTallies(Vec<u32>);
 
 impl PlayerTallies {
-    pub(super) fn new(count: usize) -> Self {
-        Self(vec![0; count])
+    pub fn all(&self) -> &[u32] {
+        &self.0
+    }
+
+    pub fn from_running_operation(running_op: &RunningOperationData) -> Self {
+        Self(running_op.tallies.clone())
     }
 }
 
 #[derive(Component)]
 struct TallyValue(usize);
 
-pub(super) fn spawn_tally_section(parent: &mut ChildSpawnerCommands, data: &RoundData) {
+pub(super) fn spawn_tally_section(
+    parent: &mut ChildSpawnerCommands,
+    data: &RoundData,
+    tallies: &PlayerTallies,
+) {
     parent
         .spawn((
             Node {
@@ -46,12 +54,19 @@ pub(super) fn spawn_tally_section(parent: &mut ChildSpawnerCommands, data: &Roun
         ))
         .with_children(|root| {
             for (seat_index, (name, _)) in data.player_info.iter().enumerate() {
-                spawn_tally_row(root, seat_index, name);
+                let tally_value = tallies.all().get(seat_index).copied().unwrap_or(0);
+
+                spawn_tally_row(root, seat_index, name, tally_value);
             }
         });
 }
 
-fn spawn_tally_row(parent: &mut ChildSpawnerCommands, seat_index: usize, name: &str) {
+fn spawn_tally_row(
+    parent: &mut ChildSpawnerCommands,
+    seat_index: usize,
+    name: &str,
+    tally_value: u32,
+) {
     parent
         .spawn((
             Node {
@@ -86,7 +101,7 @@ fn spawn_tally_row(parent: &mut ChildSpawnerCommands, seat_index: usize, name: &
 
             row.spawn((
                 TallyValue(seat_index),
-                Text::new("[ 0 ]"),
+                Text::new(format!("[ {} ]", tally_value)),
                 TextFont {
                     font_size: FontSize::Px(18.0),
                     ..default()

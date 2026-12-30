@@ -14,4 +14,8 @@
     footer: {
         label: "3-7 players // Scan QR or host"
     },
+    resume_button: {
+        label: "Resume",
+        round: "(Round {{round}})",
+    },
 }

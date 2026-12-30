@@ -25,11 +25,15 @@ use crate::app::{
         operation::OperationAssets,
         protocol::ProtocolAssets,
         role::{Role, RoleAssets},
-        round::RoundSeed,
+        round::{PendingRestore, RoundSeed},
     },
     ext::StringExt,
     i18n::{GenericI18N, scopes::MainMenuI18N},
-    states::main_menu::{MainMenuState, MainMenuStateAppExt},
+    persistance::SavedSession,
+    states::{
+        app::AppState,
+        main_menu::{MainMenuState, MainMenuStateAppExt},
+    },
     theme::Theme,
 };
 
@@ -63,6 +67,7 @@ fn spawn_main_menu(
     role_assets: Res<RoleAssets>,
     operation_assets: Res<OperationAssets>,
     protocol_assets: Res<ProtocolAssets>,
+    saved_session: Option<Res<SavedSession>>,
     t: MainMenuI18N,
     g: GenericI18N,
 ) {
@@ -260,6 +265,42 @@ fn spawn_main_menu(
                                     TextColor(Theme::NEWSPRINT),
                                     Pickable::IGNORE,
                                 ));
+
+                            if let Some(session) = saved_session {
+                                center
+                                    .spawn((
+                                        Button,
+                                        Node {
+                                            flex_direction: FlexDirection::Column,
+                                            align_items: AlignItems::Center,
+                                            row_gap: Val::Px(2.0),
+                                            padding: UiRect::axes(Val::Px(22.0), Val::Px(10.0)),
+                                            border: UiRect::all(Val::Px(2.0)),
+                                            ..default()
+                                        },
+                                        BackgroundColor(Theme::CARBON),
+                                        BorderColor::all(Theme::NEWSPRINT),
+                                    ))
+                                    .observe(on_load_click)
+                                    .with_child((
+                                        t.resume_button_label().upper().text(),
+                                        TextFont {
+                                            font_size: FontSize::Px(13.0),
+                                            ..default()
+                                        },
+                                        TextColor(Theme::NEWSPRINT),
+                                        Pickable::IGNORE,
+                                    ))
+                                    .with_child((
+                                        t.resume_button_round(session.round + 1).upper().text(),
+                                        TextFont {
+                                            font_size: FontSize::Px(13.0),
+                                            ..default()
+                                        },
+                                        TextColor(Theme::NEWSPRINT),
+                                        Pickable::IGNORE,
+                                    ));
+                            }
                         });
 
                     frame.spawn((
@@ -323,4 +364,21 @@ fn animate_menu_cards(time: Res<Time>, mut cards: Query<(&MenuCard, &mut UiTrans
         transform.translation = bevy::ui::Val2::px(card.base_x, card.base_y + wave * 4.0);
         transform.rotation = bevy::math::Rot2::radians(card.base_rot + wave * 0.025);
     }
+}
+
+fn on_load_click(
+    click: On<PointerClick>,
+    mut commands: Commands,
+    saved: Option<Res<SavedSession>>,
+    mut app_state: StateTransition<AppState>,
+) {
+    if click.button != PointerButton::Primary {
+        return;
+    }
+    let Some(session) = saved else {
+        return;
+    };
+
+    commands.insert_resource(PendingRestore(session.clone()));
+    app_state.set(AppState::InGame);
 }

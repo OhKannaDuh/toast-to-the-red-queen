@@ -1,5 +1,6 @@
 {
     "rust-analyzer.cargo.features": [
-        "test-lobby"
-    ]
+        "dummy-session"
+    ],
+    "rust-analyzer.cargo.target": "wasm32-unknown-unknown",
 }

@@ -20,13 +20,10 @@ use bevy::{
 use dawns_states::TransitionableState;
 
 use crate::app::{
-    ext::StringExt,
-    i18n::scopes::OperationI18N,
-    states::round::RoundState,
-    theme::{Theme, UiSpawnerExt},
+    ext::StringExt, gameplay::{RunningOperationData, operation::now_ms}, i18n::scopes::OperationI18N, states::round::RoundState, theme::{Theme, UiSpawnerExt},
 };
 
-const OPERATION_DURATION_SECS: f32 = 5.0 * 60.0;
+pub const OPERATION_DURATION_SECS: f32 = 5.0 * 60.0;
 
 #[derive(Resource)]
 pub(super) struct OperationTimer {
@@ -36,10 +33,42 @@ pub(super) struct OperationTimer {
 
 impl Default for OperationTimer {
     fn default() -> Self {
+        bevy::log::info!("Creating default OperationTimer with {} seconds", OPERATION_DURATION_SECS);
         Self {
             remaining_secs: OPERATION_DURATION_SECS,
             running: true,
         }
+    }
+}
+
+impl OperationTimer {
+    pub fn remaining_ms(&self) -> u64 {
+        (self.remaining_secs * 1000.0).ceil() as u64
+    }
+
+    pub fn end_at_ms(&self, now_ms: f64) -> f64 {
+        now_ms + (self.remaining_secs as f64 * 1000.0)
+    }
+
+    pub fn is_running(&self) -> bool {
+        self.running
+    }
+
+    pub fn from_running_operation(running_op: &RunningOperationData) -> Option<Self> {
+        let remaining_secs = if running_op.is_timer_running {
+            if let Some(ends_at_ms) = running_op.timer_ends_at_ms {
+                ((ends_at_ms - now_ms()).max(0.0) / 1000.0) as f32
+            } else {
+                (running_op.timer_remaining_ms? as f32) / 1000.0
+            }
+        } else {
+            (running_op.timer_remaining_ms? as f32) / 1000.0
+        };
+
+        Some(Self {
+            remaining_secs,
+            running: running_op.is_timer_running && remaining_secs > 0.0,
+        })
     }
 }
 
@@ -53,6 +82,7 @@ pub(super) fn spawn_timer_section(
     parent: &mut ChildSpawnerCommands,
     is_director: bool,
     t: OperationI18N,
+    is_timer_running: bool,
 ) {
     parent
         .spawn((
@@ -126,7 +156,11 @@ pub(super) fn spawn_timer_section(
 
                         .with_child((
                             PauseLabel,
-                            t.timer_pause_label().upper().text(),
+                            if is_timer_running {
+                                t.timer_pause_label()
+                            } else {
+                                t.timer_resume_label()
+                            }.upper().text(),
                             TextFont {
                                 font_size: FontSize::Px(16.0),
                                 ..default()

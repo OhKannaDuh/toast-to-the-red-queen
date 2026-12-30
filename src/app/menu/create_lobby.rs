@@ -6,7 +6,7 @@ use bevy::{
         component::Component,
         entity::Entity,
         hierarchy::ChildSpawnerCommands,
-        message::MessageReader,
+        message::{MessageReader, MessageWriter},
         observer::On,
         query::With,
         resource::Resource,
@@ -39,6 +39,7 @@ use crate::app::{
     ext::StringExt,
     i18n::{GenericI18N, scopes::CreateLobbyI18N},
     menu::create_lobby::qr_code::{QrOverlay, build_join_url, build_qr_image},
+    persistance::SaveSession,
     states::{
         app::AppState,
         main_menu::{MainMenuState, MainMenuStateAppExt},
@@ -200,7 +201,7 @@ fn rebuild_create_lobby_ui(
                 Pickable::IGNORE,
             ))
             .with_children(|row| {
-                row.text(&g.room_code_label(&draft.room_code));
+                row.text(&g.room_code_label(&draft.room_code).upper());
 
                 spawn_action_button(
                     row,
@@ -337,7 +338,7 @@ fn rebuild_create_lobby_ui(
                 Pickable::IGNORE,
             ))
             .with_children(|row| {
-                row.text(&t.starting_round_label(draft.starting_round));
+                row.text(&t.starting_round_label(draft.starting_round).title());
 
                 spawn_action_button(row, "-", Theme::CARBON, Theme::NEWSPRINT).observe(
                     |click: On<PointerClick>,
@@ -382,7 +383,8 @@ fn rebuild_create_lobby_ui(
                 |click: On<PointerClick>,
                  mut commands: Commands,
                  draft: Res<LobbyDraft>,
-                 mut app_state: StateTransition<AppState>| {
+                 mut app_state: StateTransition<AppState>,
+                 mut messages: MessageWriter<SaveSession>| {
                     if click.button != PointerButton::Primary {
                         return;
                     }
@@ -406,6 +408,8 @@ fn rebuild_create_lobby_ui(
                     commands.insert_resource(LobbyInfo::new(draft.room_code.clone(), names.len()));
                     commands.insert_resource(PlayerNames::new(names));
                     commands.insert_resource(CurrentRound(draft.starting_round - 1));
+
+                    messages.write(SaveSession::Clear);
 
                     app_state.set(AppState::InGame);
                 },
@@ -455,7 +459,7 @@ fn rebuild_create_lobby_ui(
                             ZIndex(80),
                         ))
                         .with_children(|overlay| {
-                            overlay.text(&g.room_code_label(&draft.room_code));
+                            overlay.text(&g.room_code_label(&draft.room_code).upper());
 
                             overlay.spawn((
                                 ImageNode::new(qr_handle),

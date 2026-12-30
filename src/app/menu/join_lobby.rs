@@ -1,6 +1,6 @@
 use bevy::{
     app::{App, Plugin},
-    ecs::{observer::On, system::Commands},
+    ecs::{message::MessageWriter, observer::On, system::Commands},
     picking::{Pickable, events::PointerClick, pointer::PointerButton},
     state::state_scoped::DespawnOnExit,
     text::{FontSize, TextColor, TextFont},
@@ -18,7 +18,9 @@ use crate::app::{
         lobby::{LobbyInfo, PlayerNames, Seat},
         round::CurrentRound,
     },
+    ext::StringExt,
     i18n::{GenericI18N, scopes::JoinLobbyI18N},
+    persistance::SaveSession,
     states::{
         app::AppState,
         main_menu::{MainMenuState, MainMenuStateAppExt},
@@ -156,7 +158,8 @@ fn join_lobby_or_advance(
             Pickable::IGNORE,
         ))
         .with_children(|root| {
-            root.text(&g.room_code_label(&params.room_code));
+            root.text(&g.room_code_label(&params.room_code).upper());
+            root.text(&&g.round_label(params.starting_round).upper());
             root.text(&t.question_label());
 
             for (seat_index, name) in params.names.iter().enumerate() {
@@ -177,11 +180,13 @@ fn join_lobby_or_advance(
                 .observe(
                     move |click: On<PointerClick>,
                           mut commands: Commands,
-                          mut app_state: StateTransition<AppState>| {
+                          mut app_state: StateTransition<AppState>,
+                          mut messages: MessageWriter<SaveSession>| {
                         if click.button != PointerButton::Primary {
                             return;
                         }
                         commands.insert_resource(Seat::new(seat_index));
+                        messages.write(SaveSession::Clear);
                         app_state.set(AppState::InGame);
                     },
                 )

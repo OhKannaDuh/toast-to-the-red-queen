@@ -1,0 +1,51 @@
+{
+    "schema_version": 1,
+    "room_code": "Diplomatic Pouch",
+    "seat": 0,
+    "round": 1,
+    "round_state": "Operation",
+    "round_data": {
+        "director_seat_index": 1,
+        "director_name": "Player 2",
+        "red_queen_seat_index": 1,
+        "red_queen_name": "Player 2",
+        "red_agent_seat_indices": [],
+        "red_agent_names": [],
+        "operative_seat_indices": [
+            0,
+            2
+        ],
+        "operative_names": [
+            "Player 1",
+            "Player 3"
+        ],
+        "player_info": [
+            [
+                "Player 1",
+                "Operative"
+            ],
+            [
+                "Player 2",
+                "RedQueen"
+            ],
+            [
+                "Player 3",
+                "Operative"
+            ]
+        ],
+        "current_role": "Operative",
+        "protocol_key": null,
+        "operation_key": null
+    },
+    "running_operation_data": {
+        "tallies": [
+            2,
+            3,
+            1
+        ],
+        "is_director": false,
+        "is_timer_running": false,
+        "timer_remaining_ms": null,
+        "timer_ends_at_ms": null
+    }
+}

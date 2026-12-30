@@ -14,6 +14,7 @@ pub mod data;
 pub mod error_handler;
 pub mod ext;
 pub mod i18n;
+pub mod persistance;
 pub mod scene;
 pub mod states;
 pub mod theme;
@@ -37,6 +38,7 @@ impl Game {
         directories::ProjectDirs::from(Self::APP_QUALIFIER, Self::APP_ORGANIZATION, Self::APP_NAME)
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn create_project_dirs_if_missing() -> Result<(), std::io::Error> {
         let Some(dirs) = Self::get_project_dirs() else {
             return Err(std::io::Error::new(
@@ -104,10 +106,8 @@ impl Plugins {
 
 impl PluginGroup for Plugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        let mut window_plugin = WindowPlugin::from(self.config.window.clone());
-        if let (Some(test), Some(window)) =
-            (self.mobile_test, window_plugin.primary_window.as_mut())
-        {
+        let mut window = Game::window();
+        if let Some(test) = self.mobile_test {
             let (width, height) = test.resolution();
             window.resolution = WindowResolution::new(width, height);
         }
@@ -117,7 +117,10 @@ impl PluginGroup for Plugins {
                 meta_check: AssetMetaCheck::Never,
                 ..default()
             })
-            .set(window_plugin);
+            .set(WindowPlugin {
+                primary_window: Some(window),
+                ..default()
+            });
 
         let builder = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ConfigPlugin(self.config))
@@ -127,6 +130,7 @@ impl PluginGroup for Plugins {
             .add(ui::UiRootPlugin)
             .add(camera::CameraPlugin)
             .add(gameplay::RoundFlowPlugin)
+            .add(persistance::PersistencePlugin)
             .add_group(menu::MenuPlugins);
 
         #[cfg(any(debug_assertions, feature = "debug"))]

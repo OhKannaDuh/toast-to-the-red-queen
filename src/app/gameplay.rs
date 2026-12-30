@@ -11,15 +11,19 @@ mod initialise_data;
 mod operation;
 mod operation_reveal;
 mod red_queen_info;
+mod restore_data;
 mod reveal;
 mod role_reveal;
 mod voting;
+
+pub use operation::RunningOperationData;
 
 pub struct RoundFlowPlugin;
 impl Plugin for RoundFlowPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(top_bar::TopBarPlugin);
 
+        app.add_plugins(restore_data::RestoreDataPlugin);
         app.add_plugins(initialise_data::InitialiseDataPlugin);
         app.add_plugins(role_reveal::RoleRevealPlugin);
         app.add_plugins(red_queen_info::RedQueenInfoPlugin);

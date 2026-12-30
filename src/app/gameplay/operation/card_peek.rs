@@ -24,8 +24,8 @@ use bevy::{
 };
 
 use crate::app::{
-    data::round::RoundData, i18n::OperationI18N, states::round::RoundState, theme::Theme,
-    ui::UiSlots,
+    data::round::RoundData, ext::StringExt, i18n::OperationI18N, states::round::RoundState,
+    theme::Theme, ui::UiSlots,
 };
 
 #[derive(Component)]
@@ -94,19 +94,19 @@ pub(super) fn spawn_card_peek_bar(
         .with_children(|bar| {
             spawn_peek_chip(
                 bar,
-                &t.clearance_label(),
+                &t.clearance_label().upper(),
                 data.role_card_front.clone(),
                 63.5 / 88.9,
             );
             spawn_peek_chip(
                 bar,
-                &t.protocol_label(),
+                &t.protocol_label().upper(),
                 data.protocol_image.clone(),
                 50.0 / 75.0,
             );
             spawn_peek_chip(
                 bar,
-                &t.operation_label(),
+                &t.operation_label().upper(),
                 data.operation_image.clone(),
                 63.5 / 88.9,
             );

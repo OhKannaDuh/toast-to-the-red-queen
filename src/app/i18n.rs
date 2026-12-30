@@ -6,10 +6,8 @@ use bevy_intl::I18n;
 mod macros;
 pub mod scopes;
 
-#[allow(unused_imports)]
-pub use macros::*;
+use macros::*;
 
-#[allow(unused_imports)]
 pub use scopes::*;
 
 pub trait I18nPrefix: Send + Sync + 'static {
