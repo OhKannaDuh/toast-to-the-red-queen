@@ -1,4 +1,4 @@
-// src/app/i18n/macros.rs
+#[allow(unused_macros)]
 macro_rules! t {
     // --------------------------------------------------
     // Normal
@@ -56,4 +56,5 @@ macro_rules! t {
     };
 }
 
+#[allow(unused_imports)]
 pub(super) use t;
