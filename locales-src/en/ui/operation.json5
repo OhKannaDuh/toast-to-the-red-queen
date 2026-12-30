@@ -1,0 +1,23 @@
+{
+    timer: {
+        label: "Operation Timer",
+        pause: {
+            label: "Pause"
+        },
+        resume: {
+            label: "Resume"
+        },
+        end: {
+            label: "End Operation"
+        },
+    },
+    clearance: {
+        label: "Clearance",
+    },
+    protocol: {
+        label: "Protocol",
+    },
+    operation: {
+        label: "Operation",
+    },
+}

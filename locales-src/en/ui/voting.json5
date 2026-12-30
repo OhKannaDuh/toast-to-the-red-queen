@@ -1,0 +1,11 @@
+{
+    get_ready: {
+        label: "Get ready to vote, you are voting {{ordinal_position}}."
+    },
+    order: {
+        label: "Voting order"
+    },
+    finished_button: {
+        label: "Voting Finished"
+    },
+}

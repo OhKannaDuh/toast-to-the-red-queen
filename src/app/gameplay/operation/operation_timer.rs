@@ -20,7 +20,8 @@ use bevy::{
 use dawns_states::TransitionableState;
 
 use crate::app::{
-    i18n::scopes::OperationTimerI18N,
+    ext::StringExt,
+    i18n::scopes::OperationI18N,
     states::round::RoundState,
     theme::{Theme, UiSpawnerExt},
 };
@@ -51,7 +52,7 @@ pub struct PauseLabel;
 pub(super) fn spawn_timer_section(
     parent: &mut ChildSpawnerCommands,
     is_director: bool,
-    t: OperationTimerI18N,
+    t: OperationI18N,
 ) {
     parent
         .spawn((
@@ -68,7 +69,7 @@ pub(super) fn spawn_timer_section(
         ))
         .with_children(|root| {
             if is_director {
-                root.text(&t.tu("label"));
+                root.text(&t.timer_label().upper());
 
                 root.spawn((
                     TimerText,
@@ -108,23 +109,24 @@ pub(super) fn spawn_timer_section(
                         .observe(
                             |_: On<PointerClick>,
                             mut timer: ResMut<OperationTimer>,
-                            t: OperationTimerI18N,
+                            t: OperationI18N,
                             mut label: Query<&mut Text, With<PauseLabel>>| {
                                 timer.running = !timer.running;
                                 if let Ok(mut text) = label.single_mut() {
-                                    let key = if timer.running {
-                                        "pause.label"
+                                    let label = if timer.running {
+                                        t.timer_pause_label()
                                     } else {
-                                        "resume.label"
+                                        t.timer_resume_label()
                                     };
-                                    text.0 = t.tu(key);
+                                    
+                                    text.0 = label.upper();
                                 }
                             },
                         )
 
                         .with_child((
                             PauseLabel,
-                            Text::new(t.tu("pause.label")),
+                            t.timer_pause_label().upper().text(),
                             TextFont {
                                 font_size: FontSize::Px(16.0),
                                 ..default()
@@ -147,7 +149,7 @@ pub(super) fn spawn_timer_section(
                     ))
                     .observe(RoundState::advance_on_click)
                     .with_child((
-                        Text::new(t.tu("end.label")),
+                        t.timer_end_label().upper().text(),
                         TextFont {
                             font_size: FontSize::Px(16.0),
                             ..default()

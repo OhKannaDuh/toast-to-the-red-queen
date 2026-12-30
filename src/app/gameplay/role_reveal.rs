@@ -10,7 +10,8 @@ use bevy::{
 
 use crate::app::{
     data::round::RoundData,
-    i18n::scopes::RoleRevealI18N,
+    ext::StringExt,
+    i18n::{GenericI18N, scopes::RoleRevealI18N},
     states::round::{RoundState, RoundStateAppExt},
     theme::{ThemeUiCommandsExt, UiSpawnerExt},
     ui::UiSlots,
@@ -28,6 +29,7 @@ fn round_role_reaveal_ui(
     slots: Res<UiSlots>,
     data: Res<RoundData>,
     t: RoleRevealI18N,
+    g: GenericI18N,
 ) {
     let back_handle = data.role_card_back.clone();
     let front_handle = data.role_card_front.clone();
@@ -63,8 +65,10 @@ fn round_role_reaveal_ui(
                     },
                 );
 
-            root.text(&t.t("instructions_1.label"));
-            root.text(&t.t("instructions_2.label"));
-            root.bottom_button(&t.tu("next_button.label"));
+            let next_button_text = g.next_button_label().upper();
+
+            root.text(&t.instructions_1_label());
+            root.text(&t.instructions_2_label(&next_button_text));
+            root.bottom_button(&next_button_text);
         });
 }

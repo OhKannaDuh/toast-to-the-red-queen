@@ -1,0 +1,14 @@
+{
+    the_bureau: {
+        name: "The Bureau",
+    },
+    room_code: {
+        label: "Room: {{room_code}}",
+    },
+    close_button: {
+        label: "Close",
+    },
+    next_button: {
+        label: "Next",
+    },
+}

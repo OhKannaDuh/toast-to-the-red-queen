@@ -46,6 +46,21 @@ impl Theme {
         )
     }
 
+    pub fn bottom_node(slots: &UiSlots, state: RoundState) -> impl Bundle {
+        (
+            ChildOf(slots.bottom),
+            DespawnOnExit(state),
+            Node {
+                width: Val::Percent(100.0),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                padding: UiRect::axes(Val::Px(20.0), Val::Px(12.0)),
+                ..default()
+            },
+            Pickable::IGNORE,
+        )
+    }
+
     pub fn card_image_node(handle: Handle<Image>, aspect_ratio: f32) -> impl Bundle {
         (
             ImageNode::new(handle),
@@ -191,10 +206,15 @@ impl UiSpawnerExt for ChildSpawnerCommands<'_> {
 
 pub trait ThemeUiCommandsExt {
     fn ui_body(&mut self, slots: &UiSlots, state: RoundState) -> EntityCommands<'_>;
+    fn ui_bottom(&mut self, slots: &UiSlots, state: RoundState) -> EntityCommands<'_>;
 }
 
 impl ThemeUiCommandsExt for Commands<'_, '_> {
     fn ui_body(&mut self, slots: &UiSlots, state: RoundState) -> EntityCommands<'_> {
         self.spawn(Theme::body_node(slots, state))
+    }
+
+    fn ui_bottom(&mut self, slots: &UiSlots, state: RoundState) -> EntityCommands<'_> {
+        self.spawn(Theme::bottom_node(slots, state))
     }
 }

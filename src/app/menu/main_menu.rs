@@ -13,8 +13,7 @@ use bevy::{
     time::Time,
     ui::{
         AlignItems, BackgroundColor, BorderColor, FlexDirection, JustifyContent, Node,
-        PositionType, UiRect, UiTransform, Val, ZIndex,
-        widget::{ImageNode, Text},
+        PositionType, UiRect, UiTransform, Val, ZIndex, widget::ImageNode,
     },
     ui_widgets::Button,
     utils::default,
@@ -28,7 +27,8 @@ use crate::app::{
         role::{Role, RoleAssets},
         round::RoundSeed,
     },
-    i18n::scopes::MainMenuI18N,
+    ext::StringExt,
+    i18n::{GenericI18N, scopes::MainMenuI18N},
     states::main_menu::{MainMenuState, MainMenuStateAppExt},
     theme::Theme,
 };
@@ -64,6 +64,7 @@ fn spawn_main_menu(
     operation_assets: Res<OperationAssets>,
     protocol_assets: Res<ProtocolAssets>,
     t: MainMenuI18N,
+    g: GenericI18N,
 ) {
     commands
         .spawn((
@@ -94,7 +95,7 @@ fn spawn_main_menu(
                 ))
                 .with_children(|frame| {
                     frame.spawn((
-                        Text::new(&t.tu("header.label")),
+                        t.header_label().upper().text(),
                         TextFont {
                             font_size: FontSize::Px(11.0),
                             ..default()
@@ -189,7 +190,7 @@ fn spawn_main_menu(
                                 });
 
                             center.spawn((
-                                Text::new(&t.tu("bureau.label")),
+                                g.the_bureau_name().text(),
                                 TextFont {
                                     font_size: FontSize::Px(13.0),
                                     ..default()
@@ -199,7 +200,7 @@ fn spawn_main_menu(
                             ));
 
                             center.spawn((
-                                Text::new(&t.tu("line_1.label")),
+                                t.line_1_label().upper().text(),
                                 TextFont {
                                     font_size: FontSize::Px(34.0),
                                     ..default()
@@ -210,7 +211,7 @@ fn spawn_main_menu(
                             ));
 
                             center.spawn((
-                                Text::new(&t.tu("line_2.label")),
+                                t.line_2_label().upper().text(),
                                 TextFont {
                                     font_size: FontSize::Px(34.0),
                                     ..default()
@@ -251,7 +252,7 @@ fn spawn_main_menu(
                                     },
                                 )
                                 .with_child((
-                                    Text::new(&t.tu("create_lobby_button.label")),
+                                    t.create_lobby_button_label().upper().text(),
                                     TextFont {
                                         font_size: FontSize::Px(22.0),
                                         ..default()
@@ -262,7 +263,7 @@ fn spawn_main_menu(
                         });
 
                     frame.spawn((
-                        Text::new(&t.tu("footer.label")),
+                        t.footer_label().upper().text(),
                         TextFont {
                             font_size: FontSize::Px(11.0),
                             ..default()

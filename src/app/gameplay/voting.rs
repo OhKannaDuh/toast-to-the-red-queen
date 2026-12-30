@@ -2,10 +2,10 @@ use bevy::{
     app::{App, Plugin},
     ecs::system::{Commands, Res},
 };
-use bevy_intl::i18n_args;
 
 use crate::app::{
     data::{lobby::Seat, round::RoundData},
+    ext::StringExt,
     i18n::scopes::VotingI18N,
     states::round::{RoundState, RoundStateAppExt},
     theme::{ThemeUiCommandsExt, UiSpawnerExt},
@@ -43,21 +43,22 @@ fn spawn_voting_ui(
         .filter_map(|&idx| data.name_at(idx))
         .collect();
 
-    let prompt = t.t_with_args(
-        "get_ready.label",
-        i18n_args! {
-            ordinal_position = ordinal(position),
-        },
-    );
+    let prompt = t.get_ready_label(ordinal(position));
+
     let order_line = order_names.join(", ");
 
     commands
         .ui_body(&slots, RoundState::Voting)
         .with_children(|root| {
             root.text(&prompt);
-            root.text(&format!("{}:", t.t("order.label")));
+            root.text(&t.order_label());
             root.text(&order_line);
-            root.bottom_button(&t.tu("finished_button.label"));
+        });
+
+    commands
+        .ui_bottom(&slots, RoundState::Voting)
+        .with_children(|bar| {
+            bar.bottom_button(&t.finished_button_label().upper());
         });
 }
 

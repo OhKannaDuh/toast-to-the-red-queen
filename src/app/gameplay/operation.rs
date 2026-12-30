@@ -8,7 +8,7 @@ use bevy::{
 
 use crate::app::{
     data::round::RoundData,
-    i18n::scopes::OperationTimerI18N,
+    i18n::scopes::OperationI18N,
     states::round::{RoundState, RoundStateAppExt},
     theme::ThemeUiCommandsExt,
     ui::UiSlots,
@@ -36,7 +36,7 @@ fn spawn_operation_screen(
     mut commands: Commands,
     slots: Res<UiSlots>,
     data: Res<RoundData>,
-    t: OperationTimerI18N,
+    t: OperationI18N,
 ) {
     let is_director = data.is_director();
     if is_director {

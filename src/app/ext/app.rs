@@ -1,8 +1,12 @@
 use ::bevy::ecs::{schedule::IntoScheduleConfigs, system::ScheduleSystem};
-use bevy::app::{App, FixedPostUpdate, FixedPreUpdate, FixedUpdate, PostUpdate, PreUpdate, Update};
+use bevy::app::{
+    App, FixedPostUpdate, FixedPreUpdate, FixedUpdate, PostUpdate, PreUpdate, Startup, Update,
+};
 
 #[allow(dead_code)]
 pub trait AppSystemsExt {
+    fn on_startup<M>(&mut self, systems: impl IntoScheduleConfigs<ScheduleSystem, M>) -> &mut Self;
+
     fn on_pre_update<M>(
         &mut self,
         systems: impl IntoScheduleConfigs<ScheduleSystem, M>,
@@ -32,6 +36,10 @@ pub trait AppSystemsExt {
 }
 
 impl AppSystemsExt for App {
+    fn on_startup<M>(&mut self, systems: impl IntoScheduleConfigs<ScheduleSystem, M>) -> &mut Self {
+        self.add_systems(Startup, systems)
+    }
+
     fn on_pre_update<M>(
         &mut self,
         systems: impl IntoScheduleConfigs<ScheduleSystem, M>,

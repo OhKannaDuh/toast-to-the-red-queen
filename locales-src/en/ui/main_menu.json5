@@ -1,0 +1,17 @@
+{
+    header: {
+        label: "Classification // Eyes only"
+    },
+    line_1: {
+        label: "Toast to the"
+    },
+    line_2: {
+        label: "Red Queen"
+    },
+    create_lobby_button: {
+        label: "Create lobby"
+    },
+    footer: {
+        label: "3-7 players // Scan QR or host"
+    },
+}

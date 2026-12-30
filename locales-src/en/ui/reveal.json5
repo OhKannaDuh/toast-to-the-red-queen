@@ -1,0 +1,22 @@
+{
+    next_button: {
+        label: "Next Round"
+    },
+    "red_queen": {
+        label: "Red Queen: {{name}}"
+    },
+    red_agent: {
+        label: {
+            none: "Red Agent: None",
+            one: "Red Agent: {{name}}",
+            other: "Red Agents: {{name}}",
+        },
+    },
+    operative: {
+        label: {
+            none: "Operative: None",
+            one: "Operative: {{name}}",
+            other: "Operatives: {{name}}",
+        },
+    },
+}

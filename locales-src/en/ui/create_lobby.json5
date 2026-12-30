@@ -1,0 +1,32 @@
+{
+    header: {
+        label: "Create lobby"
+    },
+    reroll_button: {
+        label: "Reroll"
+    },
+    players: {
+        label: "Players (min 3)"
+    },
+    no_name_placeholder: {
+        label: "(type name)"
+    },
+    add_player_button: {
+        label: "+ Add player"
+    },
+    starting_round: {
+        label: "Starting round: {{starting_round}}"
+    },
+    start_game_button: {
+        label: "Start"
+    },
+    // QR code overlay and interaction
+    qr: {
+        show_button: {
+            label: "Show QR code"
+        },
+        instructions: {
+            label: "Scan to join with this roster"
+        },
+    },
+}

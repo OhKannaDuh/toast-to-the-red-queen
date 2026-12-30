@@ -1,0 +1,14 @@
+{
+    director_instructions: {
+        label: "You are the Director - read this Operation aloud."
+    },
+    player_instructions: {
+        label: "{{director_name}} is reading the Operation."
+    },
+    start_button: {
+        label: "Start Operation"
+    },
+    ready_button: {
+        label: "Ready"
+    },
+}

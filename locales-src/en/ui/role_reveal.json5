@@ -1,0 +1,8 @@
+{
+    instructions_1: {
+        label: "Hold card to peek at your clearance level."
+    },
+    instructions_2: {
+        label: "Press {{next_button_text}} when everybody is ready to continue."
+    },
+}

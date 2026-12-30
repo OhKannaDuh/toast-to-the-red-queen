@@ -11,7 +11,8 @@ use crate::app::{
         protocol::ProtocolAssets,
         round::{RoundData, RoundSeedHelper},
     },
-    i18n::scopes::{ClearanceI18N, RevealI18N},
+    ext::StringExt,
+    i18n::scopes::RevealI18N,
     states::round::{RoundState, RoundStateAppExt},
     theme::{Theme, ThemeUiCommandsExt, UiSpawnerExt},
     ui::UiSlots,
@@ -30,7 +31,6 @@ fn spawn_reveal_ui(
     data: Res<RoundData>,
     seed_helper: RoundSeedHelper,
     protocol_assets: Res<ProtocolAssets>,
-    clearance: ClearanceI18N,
     t: RevealI18N,
 ) {
     let protocol_handle = protocol_assets
@@ -58,26 +58,22 @@ fn spawn_reveal_ui(
                 Pickable::IGNORE,
             ))
             .with_children(|list| {
-                list.text(&format!(
-                    "{}: {}",
-                    clearance.t("red_queen.name"),
-                    data.red_queen_name
-                ));
+                // list.text(&t!(t, "red_queen.label", { name => data.red_queen_name.clone() }));
+                list.text(&t.red_queen_label(&data.red_queen_name));
 
-                if !data.red_agent_names.is_empty() {
-                    let label =
-                        clearance.t_with_plural("red_agent.name", data.red_agent_names.len());
-
-                    list.text(&format!("{label}: {}", data.red_agent_names.join(", ")));
+                let red_agent_count = data.red_agents_count();
+                if red_agent_count > 0 {
+                    let names = data.red_agents_label();
+                    list.text(&t.red_agent_label(red_agent_count, names));
                 }
 
-                if !data.operative_names.is_empty() {
-                    let label =
-                        clearance.t_with_plural("operative.name", data.operative_names.len());
-                    list.text(&format!("{label}: {}", data.operative_names.join(", ")));
+                let operative_count = data.operative_names.len();
+                if operative_count > 0 {
+                    let names = data.operative_names.join(", ");
+                    list.text(&t.operative_label(operative_count, names));
                 }
             });
 
-            root.bottom_button(&t.tu("next_button.label"));
+            root.bottom_button(&t.next_button_label().upper());
         });
 }

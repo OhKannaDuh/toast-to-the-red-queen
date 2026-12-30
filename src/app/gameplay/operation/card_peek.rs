@@ -24,7 +24,7 @@ use bevy::{
 };
 
 use crate::app::{
-    data::round::RoundData, i18n::scopes::CardTypeI18N, states::round::RoundState, theme::Theme,
+    data::round::RoundData, i18n::OperationI18N, states::round::RoundState, theme::Theme,
     ui::UiSlots,
 };
 
@@ -38,7 +38,7 @@ pub(super) fn spawn_card_peek_bar(
     mut commands: Commands,
     slots: Res<UiSlots>,
     data: Res<RoundData>,
-    t: CardTypeI18N,
+    t: OperationI18N,
 ) {
     // Shared full-screen hold-to-peek overlay
     commands
@@ -94,19 +94,19 @@ pub(super) fn spawn_card_peek_bar(
         .with_children(|bar| {
             spawn_peek_chip(
                 bar,
-                &t.tu("clearance.name"),
+                &t.clearance_label(),
                 data.role_card_front.clone(),
                 63.5 / 88.9,
             );
             spawn_peek_chip(
                 bar,
-                &t.tu("protocol.name"),
+                &t.protocol_label(),
                 data.protocol_image.clone(),
                 50.0 / 75.0,
             );
             spawn_peek_chip(
                 bar,
-                &t.tu("operation.name"),
+                &t.operation_label(),
                 data.operation_image.clone(),
                 63.5 / 88.9,
             );

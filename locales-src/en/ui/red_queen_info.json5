@@ -1,0 +1,21 @@
+{
+    red_agent: {
+        label: {
+            one: "Red Agent: {{names}}",
+            other: "Red Agents: {{names}}",
+        },
+    },
+    red_queen: {
+        instructions: {
+            label: "Once you're ready, knock on the table."
+        },
+    },
+    other: {
+        instructions_1: {
+            label: "Protocol is only visible to the Red Queen."
+        },
+        instructions_2: {
+            label: "Your eyes should be closed."
+        },
+    },
+}

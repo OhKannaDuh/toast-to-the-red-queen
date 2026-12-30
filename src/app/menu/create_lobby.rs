@@ -29,7 +29,6 @@ use bevy::{
     ui_widgets::Button,
     utils::default,
 };
-use bevy_intl::i18n_args;
 use dawns_states::StateTransition;
 
 use crate::app::{
@@ -37,7 +36,8 @@ use crate::app::{
         lobby::{LOBBY_CODES, LobbyInfo, PlayerNames, Seat, random_lobby_code},
         round::{CurrentRound, RoundSeed},
     },
-    i18n::scopes::CreateLobbyI18N,
+    ext::StringExt,
+    i18n::{GenericI18N, scopes::CreateLobbyI18N},
     menu::create_lobby::qr_code::{QrOverlay, build_join_url, build_qr_image},
     states::{
         app::AppState,
@@ -81,13 +81,13 @@ impl Plugin for CreateLobbyPlugin {
     }
 }
 
-fn enter_create_lobby(mut commands: Commands, time: Res<Time>, t: CreateLobbyI18N) {
+fn enter_create_lobby(mut commands: Commands, time: Res<Time>, t: CreateLobbyI18N, g: GenericI18N) {
     let mut draft = LobbyDraft::default();
     let initial_seed = time.elapsed_secs_f64().to_bits() ^ draft.seed_cursor;
     draft.seed_cursor = initial_seed;
     draft.room_code = pick_seed(&mut draft.seed_cursor);
 
-    rebuild_create_lobby_ui(&mut commands, &draft, &[], t);
+    rebuild_create_lobby_ui(&mut commands, &draft, &[], t, g);
     commands.insert_resource(draft);
 }
 
@@ -108,6 +108,7 @@ fn handle_name_typing(
     mut draft: ResMut<LobbyDraft>,
     roots: Query<Entity, With<CreateLobbyRoot>>,
     t: CreateLobbyI18N,
+    g: GenericI18N,
 ) {
     let Some(index) = draft.focused_player else {
         events.clear();
@@ -148,7 +149,7 @@ fn handle_name_typing(
 
     if changed {
         let existing: Vec<Entity> = roots.iter().collect();
-        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
     }
 }
 
@@ -157,6 +158,7 @@ fn rebuild_create_lobby_ui(
     draft: &LobbyDraft,
     existing: &[Entity],
     t: CreateLobbyI18N,
+    g: GenericI18N,
 ) {
     for &entity in existing {
         commands.entity(entity).despawn();
@@ -179,7 +181,7 @@ fn rebuild_create_lobby_ui(
             Pickable::IGNORE,
         ))
         .with_children(|root| {
-            root.text(&t.tu("header.label"));
+            root.text(&t.header_label().upper());
 
             // Non-editable random room code + reroll button
             root.spawn((
@@ -198,16 +200,11 @@ fn rebuild_create_lobby_ui(
                 Pickable::IGNORE,
             ))
             .with_children(|row| {
-                row.text(&t.t_with_args(
-                    "room_code.label",
-                    i18n_args! {
-                        room_code = draft.room_code,
-                    },
-                ));
+                row.text(&g.room_code_label(&draft.room_code));
 
                 spawn_action_button(
                     row,
-                    &t.tu("reroll_button.label"),
+                    &t.reroll_button_label().upper(),
                     Theme::CARBON,
                     Theme::NEWSPRINT,
                 )
@@ -216,19 +213,20 @@ fn rebuild_create_lobby_ui(
                      mut commands: Commands,
                      mut draft: ResMut<LobbyDraft>,
                      roots: Query<Entity, With<CreateLobbyRoot>>,
-                     t: CreateLobbyI18N| {
+                     t: CreateLobbyI18N,
+                     g: GenericI18N| {
                         if click.button != PointerButton::Primary {
                             return;
                         }
                         let next = pick_seed(&mut draft.seed_cursor);
                         draft.room_code = next;
                         let existing: Vec<Entity> = roots.iter().collect();
-                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
                     },
                 );
             });
 
-            root.text(&t.tu("players.label"));
+            root.text(&t.players_label().upper());
 
             for (index, player) in draft.players.iter().enumerate() {
                 let is_focused = draft.focused_player == Some(index);
@@ -238,7 +236,7 @@ fn rebuild_create_lobby_ui(
                     Theme::NEWSPRINT
                 };
                 let display = if player.is_empty() {
-                    &t.t("no_name_placeholder.label")
+                    &t.no_name_placeholder_label()
                 } else {
                     player.as_str()
                 };
@@ -263,13 +261,14 @@ fn rebuild_create_lobby_ui(
                           mut commands: Commands,
                           mut draft: ResMut<LobbyDraft>,
                           roots: Query<Entity, With<CreateLobbyRoot>>,
-                          t: CreateLobbyI18N| {
+                          t: CreateLobbyI18N,
+                          g: GenericI18N| {
                         if click.button != PointerButton::Primary {
                             return;
                         }
                         draft.focused_player = Some(index);
                         let existing: Vec<Entity> = roots.iter().collect();
-                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
                     },
                 )
                 .with_children(|row| {
@@ -280,7 +279,8 @@ fn rebuild_create_lobby_ui(
                                   mut commands: Commands,
                                   mut draft: ResMut<LobbyDraft>,
                                   roots: Query<Entity, With<CreateLobbyRoot>>,
-                                  t: CreateLobbyI18N| {
+                                  t: CreateLobbyI18N,
+                                  g: GenericI18N| {
                                 if click.button != PointerButton::Primary {
                                     return;
                                 }
@@ -291,7 +291,7 @@ fn rebuild_create_lobby_ui(
                                         .focused_player
                                         .map(|f| f.min(draft.players.len() - 1));
                                     let existing: Vec<Entity> = roots.iter().collect();
-                                    rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+                                    rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
                                 }
                             },
                         );
@@ -302,7 +302,7 @@ fn rebuild_create_lobby_ui(
             if draft.players.len() < 7 {
                 spawn_action_button(
                     root,
-                    &t.tu("add_player_button.label"),
+                    &t.add_player_button_label().upper(),
                     Theme::CARBON,
                     Theme::NEWSPRINT,
                 )
@@ -311,6 +311,7 @@ fn rebuild_create_lobby_ui(
                      mut commands: Commands,
                      mut draft: ResMut<LobbyDraft>,
                      t: CreateLobbyI18N,
+                     g: GenericI18N,
                      roots: Query<Entity, With<CreateLobbyRoot>>| {
                         if click.button != PointerButton::Primary {
                             return;
@@ -319,7 +320,7 @@ fn rebuild_create_lobby_ui(
                             draft.players.push(String::new());
                             draft.focused_player = Some(draft.players.len() - 1);
                             let existing: Vec<Entity> = roots.iter().collect();
-                            rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+                            rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
                         }
                     },
                 );
@@ -336,25 +337,21 @@ fn rebuild_create_lobby_ui(
                 Pickable::IGNORE,
             ))
             .with_children(|row| {
-                row.text(&t.t_with_args(
-                    "starting_round.label",
-                    i18n_args! {
-                        starting_round = draft.starting_round,
-                    },
-                ));
+                row.text(&t.starting_round_label(draft.starting_round));
 
                 spawn_action_button(row, "-", Theme::CARBON, Theme::NEWSPRINT).observe(
                     |click: On<PointerClick>,
                      mut commands: Commands,
                      mut draft: ResMut<LobbyDraft>,
                      roots: Query<Entity, With<CreateLobbyRoot>>,
+                     g: GenericI18N,
                      t: CreateLobbyI18N| {
                         if click.button != PointerButton::Primary {
                             return;
                         }
                         draft.starting_round = draft.starting_round.saturating_sub(1).max(1);
                         let existing: Vec<Entity> = roots.iter().collect();
-                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
                     },
                 );
                 spawn_action_button(row, "+", Theme::CARBON, Theme::NEWSPRINT).observe(
@@ -362,13 +359,14 @@ fn rebuild_create_lobby_ui(
                      mut commands: Commands,
                      mut draft: ResMut<LobbyDraft>,
                      roots: Query<Entity, With<CreateLobbyRoot>>,
-                     t: CreateLobbyI18N| {
+                     t: CreateLobbyI18N,
+                     g: GenericI18N| {
                         if click.button != PointerButton::Primary {
                             return;
                         }
                         draft.starting_round = draft.starting_round.saturating_add(1);
                         let existing: Vec<Entity> = roots.iter().collect();
-                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t);
+                        rebuild_create_lobby_ui(&mut commands, &draft, &existing, t, g);
                     },
                 );
             });
@@ -376,7 +374,7 @@ fn rebuild_create_lobby_ui(
             // Commit lobby resources and enter AppState::InGame
             spawn_action_button(
                 root,
-                &t.tu("start_game_button.label"),
+                &t.start_game_button_label().upper(),
                 Theme::CRIMSON,
                 Theme::CARBON,
             )
@@ -415,7 +413,7 @@ fn rebuild_create_lobby_ui(
 
             spawn_action_button(
                 root,
-                &t.tu("show_qr_button.label"),
+                &t.qr_show_button_label().upper(),
                 Theme::CARBON,
                 Theme::NEWSPRINT,
             )
@@ -425,7 +423,8 @@ fn rebuild_create_lobby_ui(
                  draft: Res<LobbyDraft>,
                  mut images: ResMut<Assets<Image>>,
                  existing_overlays: Query<Entity, With<QrOverlay>>,
-                 t: CreateLobbyI18N| {
+                 t: CreateLobbyI18N,
+                 g: GenericI18N| {
                     if click.button != PointerButton::Primary {
                         return;
                     }
@@ -456,12 +455,7 @@ fn rebuild_create_lobby_ui(
                             ZIndex(80),
                         ))
                         .with_children(|overlay| {
-                            overlay.text(&t.t_with_args(
-                                "qr.room_code.label",
-                                i18n_args! {
-                                    room_code = draft.room_code,
-                                },
-                            ));
+                            overlay.text(&g.room_code_label(&draft.room_code));
 
                             overlay.spawn((
                                 ImageNode::new(qr_handle),
@@ -474,26 +468,26 @@ fn rebuild_create_lobby_ui(
                                 Pickable::IGNORE,
                             ));
 
-                            overlay.text(&t.t("qr.instructions.label"));
+                            overlay.text(&t.qr_instructions_label());
 
                             spawn_action_button(
-                    overlay,
-                    &t.tu("qr.close_button.label"),
-                    Theme::CRIMSON,
-                    Theme::CARBON,
-                )
-                .observe(
-                    |close: On<PointerClick>,
-                     mut commands: Commands,
-                     overlays: Query<Entity, With<QrOverlay>>| {
-                        if close.button != PointerButton::Primary {
-                            return;
-                        }
-                        for entity in &overlays {
-                            commands.entity(entity).despawn();
-                        }
-                    },
-                );
+                            overlay,
+                            &g.close_button_label().upper(),
+                            Theme::CRIMSON,
+                            Theme::CARBON,
+                        )
+                        .observe(
+                            |close: On<PointerClick>,
+                            mut commands: Commands,
+                            overlays: Query<Entity, With<QrOverlay>>| {
+                                if close.button != PointerButton::Primary {
+                                    return;
+                                }
+                                for entity in &overlays {
+                                    commands.entity(entity).despawn();
+                                }
+                            },
+                        );
                         });
                 },
             );

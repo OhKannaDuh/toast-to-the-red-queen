@@ -2,3 +2,6 @@
 Cargo.lock
 dist
 
+# Generated
+assets/locales
+src/app/i18n/scopes.rs

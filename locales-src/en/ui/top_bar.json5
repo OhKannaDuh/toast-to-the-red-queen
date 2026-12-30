@@ -1,0 +1,19 @@
+{
+    lobby_code: {
+        label: "Lobby: {{code}}"
+    },
+    round: {
+        label: "Round: {{round}}"
+    },
+    director: {
+        label: "Director: {{name}}"
+    },
+    qr_button: {
+        label: "QR"
+    },
+    qr: {
+        instructions: {
+            label: "Scan to rejoin the current round"
+        },
+    },
+}

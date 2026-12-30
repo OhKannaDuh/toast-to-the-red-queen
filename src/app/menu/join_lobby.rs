@@ -11,7 +11,6 @@ use bevy::{
     ui_widgets::Button,
     utils::default,
 };
-use bevy_intl::i18n_args;
 use dawns_states::StateTransition;
 
 use crate::app::{
@@ -19,7 +18,7 @@ use crate::app::{
         lobby::{LobbyInfo, PlayerNames, Seat},
         round::CurrentRound,
     },
-    i18n::scopes::JoinLobbyI18N,
+    i18n::{GenericI18N, scopes::JoinLobbyI18N},
     states::{
         app::AppState,
         main_menu::{MainMenuState, MainMenuStateAppExt},
@@ -130,6 +129,7 @@ fn join_lobby_or_advance(
     mut commands: Commands,
     mut state: StateTransition<MainMenuState>,
     t: JoinLobbyI18N,
+    g: GenericI18N,
 ) {
     let Some(params) = current_query_string().and_then(|q| parse_join_params(&q)) else {
         state.next();
@@ -156,14 +156,8 @@ fn join_lobby_or_advance(
             Pickable::IGNORE,
         ))
         .with_children(|root| {
-            root.text(&t.t_with_args(
-                "room_code.label",
-                i18n_args! {
-                    room_code = params.room_code,
-                },
-            ));
-
-            root.text(&t.t("question.label"));
+            root.text(&g.room_code_label(&params.room_code));
+            root.text(&t.question_label());
 
             for (seat_index, name) in params.names.iter().enumerate() {
                 root.spawn((
