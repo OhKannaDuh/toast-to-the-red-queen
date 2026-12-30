@@ -16,6 +16,7 @@ pub struct ScopedI18nParam<'w, P: I18nPrefix> {
     _marker: PhantomData<P>,
 }
 
+#[allow(dead_code)]
 impl<P: I18nPrefix> ScopedI18nParam<'_, P> {
     pub fn t(&self, key: &str) -> String {
         let full = format!("{}.{}", P::PREFIX, key);
